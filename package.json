@@ -1,23 +1,24 @@
 {
-  "name": "@discourse/mcp",
-  "mcpName": "io.github.discourse/mcp",
-  "version": "0.2.9",
-  "description": "Discourse MCP CLI server (stdio) exposing Discourse tools via MCP",
-  "author": "Discourse",
+  "name": "@devzspy/discourse-mcp-extended",
+  "mcpName": "io.github.devzspy/discourse-mcp-extended",
+  "version": "0.1.0",
+  "description": "Discourse MCP CLI server (stdio) exposing Discourse tools via MCP, extended with review queue tools. Fork of @discourse/mcp.",
+  "author": "devzspy",
   "license": "MIT",
   "keywords": [
     "discourse",
-    "mcp"
+    "mcp",
+    "review-queue"
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/discourse/discourse-mcp.git"
+    "url": "git+https://github.com/devzspy/discourse-mcp-extended.git"
   },
-  "homepage": "https://github.com/discourse/discourse-mcp#readme",
+  "homepage": "https://github.com/devzspy/discourse-mcp-extended#readme",
   "private": false,
   "type": "module",
   "bin": {
-    "discourse-mcp": "dist/index.js"
+    "discourse-mcp-extended": "dist/index.js"
   },
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
