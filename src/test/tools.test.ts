@@ -238,6 +238,7 @@ const ADMIN_READ_TOOLS = [
   'discourse_list_users',
   'discourse_get_query',
   'discourse_run_query',
+  'discourse_list_reviewables',
 ];
 
 const WRITE_TOOLS = [
@@ -254,6 +255,7 @@ const WRITE_TOOLS = [
   'discourse_create_query',
   'discourse_update_query',
   'discourse_delete_query',
+  'discourse_perform_reviewable_action',
 ];
 
 test('read-only mode registers read + admin-read tools (access checked at call time)', async () => {

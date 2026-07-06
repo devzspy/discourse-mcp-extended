@@ -18,6 +18,8 @@ import { registerListUsers } from "./builtin/list_users.js";
 import { registerUpdateUser } from "./builtin/update_user.js";
 import { registerUploadFile } from "./builtin/upload_file.js";
 import { registerGetChatMessages } from "./builtin/get_chat_messages.js";
+import { registerListReviewables } from "./builtin/list_reviewables.js";
+import { registerPerformReviewableAction } from "./builtin/perform_reviewable_action.js";
 import {
   registerGetDraft,
   registerSaveDraft,
@@ -78,7 +80,8 @@ export async function registerAllTools(
   registerListUsers(server, ctx, { allowWrites: false, showEmails: opts.showEmails });
   registerGetChatMessages(server, ctx, { allowWrites: false });
   registerGetDraft(server, ctx, { allowWrites: false });
-  
+  registerListReviewables(server, ctx, { allowWrites: false });
+
   // Write tools (state mutations)
   registerCreatePost(server, ctx, { allowWrites: opts.allowWrites });
   registerCreateUser(server, ctx, { allowWrites: opts.allowWrites });
@@ -90,6 +93,7 @@ export async function registerAllTools(
   registerUploadFile(server, ctx, { allowWrites: opts.allowWrites });
   registerSaveDraft(server, ctx, { allowWrites: opts.allowWrites });
   registerDeleteDraft(server, ctx, { allowWrites: opts.allowWrites });
+  registerPerformReviewableAction(server, ctx, { allowWrites: opts.allowWrites });
 
   // Data Explorer tools (admin access checked at call time)
   registerGetQuery(server, ctx, { allowWrites: false });

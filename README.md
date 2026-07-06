@@ -1,4 +1,6 @@
-## Discourse MCP
+## Discourse MCP (extended fork)
+
+> **This is a fork of [discourse/discourse-mcp](https://github.com/discourse/discourse-mcp)**, extended with tools for working the Discourse review queue (`/review`) — listing pending/flagged items and approving or rejecting them. Everything else is unchanged from upstream. See [What's added in this fork](#whats-added-in-this-fork) below.
 
 A Model Context Protocol (MCP) stdio server that exposes Discourse forum capabilities as tools and resources for AI agents.
 
@@ -6,6 +8,13 @@ A Model Context Protocol (MCP) stdio server that exposes Discourse forum capabil
 - **SDK**: `@modelcontextprotocol/sdk`
 - **Node**: >= 24
 - **Version**: 0.2.4 (0.2.x has breaking changes from 0.1.x - JSON-only output, resources replace list tools)
+
+### What's added in this fork
+
+- **`discourse_list_reviewables`** — list items in the review queue (as seen at `/review?sort_order=score`), e.g. new/queued posts awaiting approval and flagged posts. Requires an admin or moderator API key/user API key for the site.
+- **`discourse_perform_reviewable_action`** — approve, reject, or otherwise act on a review queue item (only registered when writes are enabled, same as other write tools).
+
+Full input/output details are in the [Tools](#tools) section below. Since this build isn't published to npm, run it locally from a build of this repo (`pnpm install && pnpm build`, then point your MCP client at `dist/index.js`) instead of `npx @discourse/mcp@latest`.
 
 ### Quick start (release)
 
@@ -68,7 +77,7 @@ The server registers tools under the MCP server name `@discourse/mcp`. Choose a 
 - **Write safety**
 
   - Writes are disabled by default.
-  - Write tools (`discourse_create_post`, `discourse_create_topic`, `discourse_create_category`, `discourse_update_topic`, `discourse_create_user`, `discourse_update_user`, `discourse_upload_file`, `discourse_save_draft`, `discourse_delete_draft`) are only registered when `--allow_writes` AND not `--read_only`.
+  - Write tools (`discourse_create_post`, `discourse_create_topic`, `discourse_create_category`, `discourse_update_topic`, `discourse_create_user`, `discourse_update_user`, `discourse_upload_file`, `discourse_save_draft`, `discourse_delete_draft`, `discourse_perform_reviewable_action`) are only registered when `--allow_writes` AND not `--read_only`.
   - Write tools require a matching `auth_pairs` entry for the selected site; otherwise they return an error.
   - A ~1 req/sec rate limit is enforced for write actions.
 
@@ -219,6 +228,14 @@ Built‑in tools (always present unless noted). All tools return **strict JSON**
 - `discourse_get_draft`
   - Input: `{ draft_key: string; sequence?: number }`
   - Output: `{ draft_key, sequence, found, data: {title, reply, category_id, tags, action} }`
+- `discourse_list_reviewables` (requires admin/moderator API key)
+  - Input: `{ status?: "pending"|"approved"|"rejected"|"ignored"|"deleted"|"reviewed"|"all"; type?: string; priority?: "low"|"medium"|"high"; sort_order?: "score"|"score_asc"|"created_at"|"created_at_asc"; category_id?: number; topic_id?: number; page?: number }`
+  - Output: `{ reviewables: [{id, type, status, score, created_at, topic_id, category_id, post_id, target_user_id, created_by, target_created_by, title, excerpt, version, actions}], meta: {page, limit, total, has_more} }`
+  - Lists items from the review queue (as seen at `/review?sort_order=score`), including new/queued posts awaiting approval and flagged posts. `actions` is the list of valid action ids for that item (e.g. `approve_post`, `reject_post`, `agree_and_hide`, `disagree`, `delete`) to pass to `discourse_perform_reviewable_action`. 10 items per page (Discourse's fixed page size).
+- `discourse_perform_reviewable_action` (only when writes enabled; see Write safety)
+  - Input: `{ reviewable_id: number; action_id: string; version: number; reject_reason?: string; revise_feedback?: string }`
+  - Output: `{ success, reviewable_id, action_id, version, created_post_id, created_post_topic_id, reviewable_updates }`
+  - Approves, rejects, or otherwise acts on a review queue item. Use `discourse_list_reviewables` first to get the `reviewable_id`, current `version`, and valid `action_id` values for that specific item.
 - `discourse_save_draft` (only when writes enabled; see Write safety)
   - Input: `{ draft_key: string; reply: string; title?: string; category_id?: number; tags?: string[]; sequence?: number (default 0); action?: "createTopic" | "reply" | "edit" | "privateMessage" }`
   - Output: `{ draft_key, sequence, saved }`
